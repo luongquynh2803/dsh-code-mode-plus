@@ -311,8 +311,9 @@ export function apply(ctx, config = {}) {
         if (!visible && [...BASIC_TOOLS].some((name) => supportsTool(ctx.tools, agent, name))) {
           scoped.set(agent, agent.ctx.tools.register(definition));
         }
-      } else if (visible === definition) {
-        // Descendants share inherited capabilities unless their scope hides them.
+      } else if (visible === definition && !agent.session.header.isSeeded) {
+        // Fresh spawn descendants hide code_batch; seeded (subagent_fork) children keep the
+        // inherited tool schema for KV-cache prefix reuse and are rejected at runtime by requireNativeMode.
         scoped.set(agent, agent.ctx.tools.restrict({ deny: [NAME] }));
       }
     } catch (error) {
